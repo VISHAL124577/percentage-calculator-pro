@@ -1,0 +1,421 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#10131c">
+<title>Percentage Calculator Pro</title>
+
+<style>
+:root {
+  --bg:#10131c;
+  --panel:#1b2030;
+  --card:#242b3d;
+  --text:#ffffff;
+  --muted:#a2abc0;
+  --accent:#718cff;
+  --border:#343c50;
+}
+body.light {
+  --bg:#f3f5fa;
+  --panel:#ffffff;
+  --card:#edf0f7;
+  --text:#172033;
+  --muted:#68738a;
+  --accent:#4968e8;
+  --border:#dce1ec;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  padding:20px 16px 35px;
+  padding-top:max(20px,env(safe-area-inset-top));
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  transition:.2s;
+}
+.app { max-width:520px; margin:auto; }
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:24px;
+}
+.brand { font-size:19px; font-weight:800; letter-spacing:.3px; }
+.brand span { color:var(--accent); }
+.subtitle { color:var(--muted); font-size:12px; margin-top:5px; }
+.theme {
+  border:1px solid var(--border);
+  background:var(--panel);
+  color:var(--text);
+  border-radius:12px;
+  padding:10px 13px;
+  font-size:19px;
+}
+.hero {
+  background:linear-gradient(135deg,#354caa,#7355c8);
+  border-radius:22px;
+  padding:22px;
+  margin-bottom:22px;
+  box-shadow:0 12px 30px #0002;
+}
+.hero small { opacity:.8; }
+.hero h1 { font-size:28px; margin:9px 0 5px; }
+.hero p { font-size:13px; opacity:.8; margin:0; }
+.section-title {
+  font-size:14px;
+  font-weight:750;
+  margin:22px 0 12px;
+}
+.tools {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px;
+}
+.tool {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:15px 12px;
+  color:var(--text);
+  text-align:left;
+  min-height:87px;
+}
+.tool.active {
+  border:1.5px solid var(--accent);
+  background:var(--card);
+}
+.tool .symbol { font-size:21px; margin-bottom:8px; }
+.tool strong { display:block; font-size:13px; }
+.tool small { color:var(--muted); font-size:11px; }
+.calculator {
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:18px;
+  border-radius:20px;
+  margin-top:15px;
+}
+.calc-heading {
+  font-size:17px;
+  font-weight:750;
+  margin:0 0 5px;
+}
+.description {
+  color:var(--muted);
+  font-size:12px;
+  margin:0 0 20px;
+}
+.field { margin-bottom:15px; }
+label {
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:8px;
+}
+input {
+  width:100%;
+  padding:15px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  color:var(--text);
+  font-size:18px;
+  outline:none;
+}
+input:focus { border-color:var(--accent); }
+.calculate {
+  width:100%;
+  border:0;
+  background:var(--accent);
+  color:white;
+  font-size:15px;
+  font-weight:750;
+  padding:16px;
+  border-radius:13px;
+  margin-top:5px;
+}
+.result {
+  background:var(--card);
+  border-radius:15px;
+  padding:17px;
+  margin-top:16px;
+  text-align:center;
+  display:none;
+}
+.result small { color:var(--muted); }
+.result strong {
+  display:block;
+  font-size:29px;
+  margin-top:8px;
+  overflow-wrap:anywhere;
+}
+.result .detail {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:7px;
+}
+footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  margin-top:27px;
+}
+@media(min-width:600px) {
+  body { padding-top:35px; }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <div>
+    <div class="brand">PERCENTAGE <span>PRO</span></div>
+    <div class="subtitle">Smart • Simple • Accurate</div>
+  </div>
+  <button class="theme" id="themeBtn" aria-label="Toggle theme">☀️</button>
+</header>
+
+<div class="hero">
+  <small>YOUR DAILY CALCULATION TOOL</small>
+  <h1>Calculate Smarter.</h1>
+  <p>All your percentage calculations in one place.</p>
+</div>
+
+<div class="section-title">SELECT CALCULATOR</div>
+
+<div class="tools" id="tools">
+  <button class="tool active" data-type="basic">
+    <div class="symbol">％</div>
+    <strong>Percentage</strong>
+    <small>Find percentage of a value</small>
+  </button>
+  <button class="tool" data-type="increase">
+    <div class="symbol">↗</div>
+    <strong>Percentage Increase</strong>
+    <small>Calculate increased value</small>
+  </button>
+  <button class="tool" data-type="decrease">
+    <div class="symbol">↘</div>
+    <strong>Percentage Decrease</strong>
+    <small>Calculate reduced value</small>
+  </button>
+  <button class="tool" data-type="change">
+    <div class="symbol">Δ</div>
+    <strong>Percentage Change</strong>
+    <small>Compare two values</small>
+  </button>
+  <button class="tool" data-type="discount">
+    <div class="symbol">%</div>
+    <strong>Discount</strong>
+    <small>Calculate sale price</small>
+  </button>
+  <button class="tool" data-type="profit">
+    <div class="symbol">₹</div>
+    <strong>Profit / Loss</strong>
+    <small>Calculate profit or loss</small>
+  </button>
+  <button class="tool" data-type="reverse">
+    <div class="symbol">◉</div>
+    <strong>Reverse Percentage</strong>
+    <small>Find original value</small>
+  </button>
+  <button class="tool" data-type="gst">
+    <div class="symbol">GST</div>
+    <strong>GST Calculator</strong>
+    <small>Calculate GST amount</small>
+  </button>
+  <button class="tool" data-type="trading">
+    <div class="symbol">📈</div>
+    <strong>Trading P&L %</strong>
+    <small>Calculate trade return</small>
+  </button>
+  <button class="tool" data-type="difference">
+    <div class="symbol">±</div>
+    <strong>Value Difference</strong>
+    <small>Find difference between values</small>
+  </button>
+</div>
+
+<div class="calculator">
+  <h2 class="calc-heading" id="calcTitle">Percentage Calculator</h2>
+  <p class="description" id="calcDesc">Find what percentage of a number.</p>
+
+  <div id="fields"></div>
+
+  <button class="calculate" id="calculateBtn">Calculate Result</button>
+
+  <div class="result" id="result">
+    <small id="resultLabel">YOUR RESULT</small>
+    <strong id="resultValue">0</strong>
+    <div class="detail" id="resultDetail"></div>
+  </div>
+</div>
+
+<footer>
+  PERCENTAGE CALCULATOR PRO · VERSION 1.0
+  <br><br>
+  Your calculations stay on your device.
+</footer>
+
+</div>
+
+<script>
+const configs = {
+ basic:{
+  title:"Percentage Calculator",
+  desc:"Find what percentage of a number.",
+  fields:[["Percentage (%)","percentage"],["Total Value","value"]],
+  calc:(p,v)=>({value:v*p/100,label:p+"% of "+v,detail:"Percentage value"})
+ },
+ increase:{
+  title:"Percentage Increase",
+  desc:"Calculate the value after an increase.",
+  fields:[["Original Value","value"],["Increase (%)","percentage"]],
+  calc:(v,p)=>({value:v*(1+p/100),label:"New Value",detail:"Increase Amount: "+fmt(v*p/100)})
+ },
+ decrease:{
+  title:"Percentage Decrease",
+  desc:"Calculate the value after a decrease.",
+  fields:[["Original Value","value"],["Decrease (%)","percentage"]],
+  calc:(v,p)=>({value:v*(1-p/100),label:"New Value",detail:"Decrease Amount: "+fmt(v*p/100)})
+ },
+ change:{
+  title:"Percentage Change",
+  desc:"Compare old and new values.",
+  fields:[["Original Value","old"],["New Value","new"]],
+  calc:(a,b)=>({value:a===0?null:((b-a)/Math.abs(a))*100,label:"Percentage Change",detail:b>=a?"Increase":"Decrease",suffix:"%"})
+ },
+ discount:{
+  title:"Discount Calculator",
+  desc:"Find the final price after discount.",
+  fields:[["Original Price","price"],["Discount (%)","percentage"]],
+  calc:(a,p)=>({value:a*(1-p/100),label:"Final Price",detail:"You Save: "+fmt(a*p/100)})
+ },
+ profit:{
+  title:"Profit / Loss Calculator",
+  desc:"Calculate profit or loss from purchase and sale.",
+  fields:[["Buy Price","buy"],["Sell Price","sell"]],
+  calc:(a,b)=>({value:a===0?null:((b-a)/a)*100,label:b>=a?"Profit Percentage":"Loss Percentage",detail:(b>=a?"Profit: ":"Loss: ")+fmt(Math.abs(b-a)),suffix:"%"})
+ },
+ reverse:{
+  title:"Reverse Percentage",
+  desc:"Find the original value before percentage change.",
+  fields:[["Final Value","final"],["Percentage (%)","percentage"]],
+  calc:(v,p)=>({value:p>=100?null:v/(1-p/100),label:"Original Value",detail:"Before percentage reduction"})
+ },
+ gst:{
+  title:"GST Calculator",
+  desc:"Calculate GST amount and final price.",
+  fields:[["Base Amount","amount"],["GST Rate (%)","rate"]],
+  calc:(a,p)=>({value:a*(1+p/100),label:"Total Including GST",detail:"GST Amount: "+fmt(a*p/100)})
+ },
+ trading:{
+  title:"Trading P&L Calculator",
+  desc:"Calculate trade return from entry and exit price.",
+  fields:[["Entry Price","entry"],["Exit Price","exit"]],
+  calc:(a,b)=>({value:a===0?null:((b-a)/a)*100,label:b>=a?"Trade Profit":"Trade Loss",detail:"Price Difference: "+fmt(Math.abs(b-a)),suffix:"%"})
+ },
+ difference:{
+  title:"Value Difference",
+  desc:"Find the difference between two values.",
+  fields:[["First Value","first"],["Second Value","second"]],
+  calc:(a,b)=>({value:Math.abs(b-a),label:"Absolute Difference",detail:b>=a?"Second value is higher":"First value is higher"})
+ }
+};
+
+const fields=document.getElementById("fields");
+const result=document.getElementById("result");
+let current="basic";
+
+function fmt(n){
+ return Number(n).toLocaleString("en-IN",{
+  maximumFractionDigits:4
+ });
+}
+
+function select(type){
+ current=type;
+ const c=configs[type];
+ document.getElementById("calcTitle").textContent=c.title;
+ document.getElementById("calcDesc").textContent=c.desc;
+ fields.innerHTML="";
+
+ c.fields.forEach(([label,name])=>{
+  const wrap=document.createElement("div");
+  wrap.className="field";
+  const l=document.createElement("label");
+  l.textContent=label;
+  const input=document.createElement("input");
+  input.type="number";
+  input.inputMode="decimal";
+  input.step="any";
+  input.min="0";
+  input.id="field_"+name;
+  input.placeholder="Enter "+label;
+  wrap.append(l,input);
+  fields.appendChild(wrap);
+ });
+
+ result.style.display="none";
+
+ document.querySelectorAll(".tool").forEach(btn=>{
+  btn.classList.toggle("active",btn.dataset.type===type);
+ });
+}
+
+document.querySelectorAll(".tool").forEach(btn=>{
+ btn.addEventListener("click",()=>select(btn.dataset.type));
+});
+
+document.getElementById("calculateBtn").addEventListener("click",()=>{
+ const c=configs[current];
+ const values=c.fields.map(([,name])=>{
+  const input=document.getElementById("field_"+name);
+  return input.value.trim()===""?NaN:Number(input.value);
+ });
+
+ if(values.some(v=>!Number.isFinite(v))){
+  alert("Please enter all values.");
+  return;
+ }
+
+ if(values.some(v=>v<0)){
+  alert("Please enter non-negative values.");
+  return;
+ }
+
+ if(current==="reverse" && values[1]>=100){
+  alert("Percentage must be less than 100.");
+  return;
+ }
+
+ const r=c.calc(...values);
+
+ if(r.value===null || !Number.isFinite(r.value)){
+  alert("This calculation is not possible. Check your values.");
+  return;
+ }
+
+ document.getElementById("resultLabel").textContent=r.label;
+ document.getElementById("resultValue").textContent=
+  fmt(r.value)+(r.suffix||"");
+ document.getElementById("resultDetail").textContent=r.detail||"";
+ result.style.display="block";
+});
+
+document.getElementById("themeBtn").addEventListener("click",()=>{
+ document.body.classList.toggle("light");
+ const light=document.body.classList.contains("light");
+ document.getElementById("themeBtn").textContent=light?"🌙":"☀️";
+ document.querySelector('meta[name="theme-color"]').content=
+  light?"#f3f5fa":"#10131c";
+});
+
+select("basic");
+</script>
+</body>
+</html>
